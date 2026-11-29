@@ -662,7 +662,9 @@ jobs:
             fi
           done < "$TAGS_FILE"
 
-          # Signatures of images no remaining tag points to.
+          # Signatures of images no remaining tag points to. Quay usually removes
+          # the signature tag together with the image tag deleted above, so the
+          # list is stale and a 404 here means it is already gone.
           if [ "$KEPT_DIGESTS" = " " ]; then
             echo "No tag left, signatures not touched."
             exit 0
@@ -671,7 +673,13 @@ jobs:
             [[ "$TAG_NAME" =~ ^sha256-([0-9a-f]{64})\.sig$ ]] || continue
             [[ "$KEPT_DIGESTS" != *" sha256:${BASH_REMATCH[1]} "* ]] || continue
             echo "Deleting orphaned signature: ${TAG_NAME}"
-            curl -fsS -X DELETE -H "Authorization: Bearer ${TOKEN}" "${REGISTRY}/${TAG_NAME}"
+            STATUS=$(curl -sS -o /dev/null -w '%{http_code}' -X DELETE \
+              -H "Authorization: Bearer ${TOKEN}" "${REGISTRY}/${TAG_NAME}")
+            case "$STATUS" in
+              2??) ;;
+              404) echo "  already removed by Quay" ;;
+              *) echo "::error::Deleting ${TAG_NAME} failed with HTTP ${STATUS}"; exit 1 ;;
+            esac
           done < "$TAGS_FILE"
 
           echo "Quay.io cleanup complete."
