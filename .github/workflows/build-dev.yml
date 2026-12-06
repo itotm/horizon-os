@@ -170,7 +170,7 @@ jobs:
         # Only run on manual dispatch with the option explicitly enabled.
         # Scheduled builds and manual runs with the default (none) skip it.
         if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.rechunk == 'rpm-ostree' }}
-        uses: projectbluefin/actions/bootc-build/rechunk@9eccc77361d4e1bdc8c412dd3b6573d8680d2246 # v1
+        uses: projectbluefin/actions/bootc-build/rechunk@84098794cbdad50481b882d10769899f7986ee97 # v1
         with:
           # Use the local-only tag, not the ghcr.io-qualified one: buildah's --from
           # treats a registry-qualified reference to a mutable tag (e.g. `:dev`)
