@@ -28,6 +28,9 @@ sleep 1
 sleep 1
 ./ctx/download-github.sh https://github.com/itotm/kickoff-simplified/releases/download/v1.3.6/org.kde.plasma.kickoff-simplified-1.3.6.tar.gz /usr/share/plasma/plasmoids
 sleep 1
+./ctx/download-github.sh https://github.com/itotm/plasma-sleep-toggle/archive/refs/tags/v1.0.0.tar.gz /tmp/plasma-sleep-toggle
+cp -r /tmp/plasma-sleep-toggle/plasma-sleep-toggle-1.0.0/package /usr/share/plasma/plasmoids/org.itotm.sleeptoggle
+sleep 1
 ./ctx/download-github.sh https://github.com/itotm/plymouth-themes/releases/download/v1.4/fedora-logo-spinner-1.4.tar.gz /usr/share/plymouth/themes
 sleep 1
 ./ctx/download-github.sh https://github.com/itotm/plasma-systemmonitor/archive/refs/tags/v0.3.0.tar.gz /tmp/plasma-systemmonitor
