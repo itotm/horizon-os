@@ -49,7 +49,7 @@ cat > "${FIREFOX_DIR}/horizon.cfg" <<'EOF'
 // HorizonOS autoconfig: the first line of this file is skipped by Firefox.
 
 // Default preferences, still changeable by the user in about:config.
-defaultPref("browser.tabs.loadBookmarksInTabs", true);
+defaultPref("browser.tabs.loadUILinkInTab", true);
 defaultPref("browser.tabs.closeWindowWithLastTab", false);
 defaultPref("browser.search.openintab", true);
 
