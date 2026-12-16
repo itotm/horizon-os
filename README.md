@@ -10,11 +10,10 @@ A custom bootc image built with Universal Blue template and based on Fedora Kino
 - [cli tools](./build_scripts/standard/1.packages.sh)
 - media codecs from [RPM Fusion](https://rpmfusion.org/)
 - [KDE apps](./build_scripts/standard/kde-apps.sh)
-- [Apps](./sys_files/usr/libexec/horizon-install-flatpaks) from Flathub (removed Fedora flatpak repository)
+- [Apps](./sys_files/usr/libexec/horizon-install-flatpaks) from Flathub (Fedora flatpak repository removed)
 - Cockpit, QEmu, Distrobox, VSCode, Syncthing, Backrest and Tailscale preinstalled
-- swap with zswap with zstd instead of zram
-- [System Monitor page](./sys_files/usr/libexec/horizon-configure-systemmonitor) with this PC's hardware, generated automatically
-- Italian locales and various dictionaries, A4 as the default paper size
+- zswap with zstd instead of zram
+- [System Monitor page](./sys_files/usr/libexec/horizon-configure-systemmonitor) generated automatically
 - scheduled to update weekly
 - designed to be modular (fork the repo to try!)
 
