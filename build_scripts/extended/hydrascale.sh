@@ -45,8 +45,13 @@ Type=simple
 ExecStart=/usr/bin/hydrascale serve --config /etc/hydrascale/config.yaml
 ExecReload=/bin/kill -HUP $MAINPID
 Restart=on-failure
+# Exit status 78 marks a refusal that a restart cannot cure, such as an invalid
+# configuration.
+RestartPreventExitStatus=78
 RestartSec=5s
 WorkingDirectory=/var/lib/hydrascale
+StateDirectory=hydrascale
+StateDirectoryMode=0750
 StandardOutput=journal
 StandardError=journal
 SyslogIdentifier=hydrascale
