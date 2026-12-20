@@ -211,7 +211,14 @@ jobs:
           # per-build tag, so the exact base build is pinned by the digest and
           # spelled out by kinoite.version.
           BASE_IMAGE="quay.io/fedora/fedora-kinoite:${{ inputs.fedora_version || '45' }}"
-          sudo buildah pull "$BASE_IMAGE"
+          # buildah does not retry when quay.io drops the connection halfway
+          # through a layer, so the whole pull is repeated.
+          for attempt in 1 2 3 4 5; do
+            sudo buildah pull "$BASE_IMAGE" && break
+            [ "$attempt" -lt 5 ] || exit 1
+            echo "Pull failed (attempt $attempt), retrying in $((attempt * 30))s"
+            sleep $((attempt * 30))
+          done
           BASE_INFO=$(sudo buildah inspect --type image "$BASE_IMAGE")
           BASE_DIGEST=$(jq -r '.FromImageDigest // empty' <<< "$BASE_INFO")
           BASE_VERSION=$(jq -r '.OCIv1.config.Labels["org.opencontainers.image.version"] // empty' <<< "$BASE_INFO")
@@ -342,7 +349,7 @@ jobs:
 
           echo "${{ secrets.GITHUB_TOKEN }}" | sudo skopeo login ghcr.io -u ${{ github.actor }} --password-stdin
 
-          sudo skopeo copy --digestfile /tmp/ghcr-digest \
+          sudo skopeo copy --retry-times 3 --digestfile /tmp/ghcr-digest \
             containers-storage:localhost/${{ env.IMAGE_NAME }}:build \
             "docker://${REPO}:${{ steps.date.outputs.version }}"
           DIGEST=$(cat /tmp/ghcr-digest)
@@ -379,7 +386,7 @@ jobs:
           DIGEST="${{ steps.push_ghcr.outputs.digest }}"
           for tag in ${{ steps.metadata.outputs.tags }}; do
             [ "$tag" != "${{ steps.date.outputs.version }}" ] || continue
-            sudo skopeo copy "docker://${REPO}@${DIGEST}" "docker://${REPO}:${tag}"
+            sudo skopeo copy --retry-times 3 "docker://${REPO}@${DIGEST}" "docker://${REPO}:${tag}"
             echo "Tagged ${REPO}:${tag} -> ${DIGEST}"
           done
 
@@ -475,7 +482,7 @@ jobs:
           set -euo pipefail
           SRC="${{ steps.push_ghcr.outputs.ref }}"
           REPO="docker.io/${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}"
-          sudo skopeo copy --digestfile /tmp/dockerhub-digest "$SRC" \
+          sudo skopeo copy --retry-times 3 --digestfile /tmp/dockerhub-digest "$SRC" \
             "docker://${REPO}:${{ steps.date.outputs.version }}"
           DIGEST=$(cat /tmp/dockerhub-digest)
           echo "Pushed ${REPO} -> ${DIGEST} (GHCR: ${{ steps.push_ghcr.outputs.digest }})"
@@ -501,7 +508,7 @@ jobs:
           DIGEST="${{ steps.push_dockerhub.outputs.digest }}"
           for tag in ${{ steps.metadata.outputs.tags }}; do
             [ "$tag" != "${{ steps.date.outputs.version }}" ] || continue
-            sudo skopeo copy "docker://${REPO}@${DIGEST}" "docker://${REPO}:${tag}"
+            sudo skopeo copy --retry-times 3 "docker://${REPO}@${DIGEST}" "docker://${REPO}:${tag}"
             echo "Tagged ${REPO}:${tag} -> ${DIGEST}"
           done
 
@@ -588,7 +595,7 @@ jobs:
           set -euo pipefail
           SRC="${{ steps.push_ghcr.outputs.ref }}"
           REPO="quay.io/${{ secrets.QUAY_NAMESPACE }}/${{ env.IMAGE_NAME }}"
-          sudo skopeo copy --digestfile /tmp/quay-digest "$SRC" \
+          sudo skopeo copy --retry-times 3 --digestfile /tmp/quay-digest "$SRC" \
             "docker://${REPO}:${{ steps.date.outputs.version }}"
           DIGEST=$(cat /tmp/quay-digest)
           echo "Pushed ${REPO} -> ${DIGEST} (GHCR: ${{ steps.push_ghcr.outputs.digest }})"
@@ -614,7 +621,7 @@ jobs:
           DIGEST="${{ steps.push_quay.outputs.digest }}"
           for tag in ${{ steps.metadata.outputs.tags }}; do
             [ "$tag" != "${{ steps.date.outputs.version }}" ] || continue
-            sudo skopeo copy "docker://${REPO}@${DIGEST}" "docker://${REPO}:${tag}"
+            sudo skopeo copy --retry-times 3 "docker://${REPO}@${DIGEST}" "docker://${REPO}:${tag}"
             echo "Tagged ${REPO}:${tag} -> ${DIGEST}"
           done
 

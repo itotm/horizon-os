@@ -100,6 +100,16 @@ jobs:
         run: |
           set -euo pipefail
 
+          BASE_IMAGE="quay.io/fedora/fedora-kinoite:${{ github.event.inputs.fedora_version || 'rawhide' }}"
+          # buildah does not retry when quay.io drops the connection halfway
+          # through a layer, so the whole pull is repeated.
+          for attempt in 1 2 3 4 5; do
+            sudo buildah pull "$BASE_IMAGE" && break
+            [ "$attempt" -lt 5 ] || exit 1
+            echo "Pull failed (attempt $attempt), retrying in $((attempt * 30))s"
+            sleep $((attempt * 30))
+          done
+
           LABEL_ARGS=()
           ANNOTATION_ARGS=()
           while IFS= read -r line; do
@@ -131,7 +141,6 @@ jobs:
           # container it commits, so the later label pass would record our own
           # intermediate :build tag as the base. Capture the real base here,
           # while it is still in local storage, and carry it forward.
-          BASE_IMAGE="quay.io/fedora/fedora-kinoite:${{ github.event.inputs.fedora_version || 'rawhide' }}"
           BASE_INFO=$(sudo buildah inspect --type image "$BASE_IMAGE")
           BASE_DIGEST=$(jq -r '.FromImageDigest // empty' <<< "$BASE_INFO")
           BASE_VERSION=$(jq -r '.OCIv1.config.Labels["org.opencontainers.image.version"] // empty' <<< "$BASE_INFO")
@@ -250,12 +259,12 @@ jobs:
 
           echo "${{ secrets.GITHUB_TOKEN }}" | sudo podman login ghcr.io -u ${{ github.actor }} --password-stdin
 
-          sudo skopeo copy --digestfile /tmp/ghcr-digest ${{ env.IMAGE_REF }} "docker://${REPO}:${TAGS[0]}"
+          sudo skopeo copy --retry-times 3 --digestfile /tmp/ghcr-digest ${{ env.IMAGE_REF }} "docker://${REPO}:${TAGS[0]}"
           DIGEST=$(cat /tmp/ghcr-digest)
           echo "Pushed ${REPO}:${TAGS[0]} -> ${DIGEST}"
 
           for tag in "${TAGS[@]:1}"; do
-            sudo skopeo copy "docker://${REPO}@${DIGEST}" "docker://${REPO}:${tag}"
+            sudo skopeo copy --retry-times 3 "docker://${REPO}@${DIGEST}" "docker://${REPO}:${tag}"
             echo "Tagged ${REPO}:${tag} -> ${DIGEST}"
           done
 

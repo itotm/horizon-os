@@ -85,9 +85,10 @@ cat > /usr/share/fontconfig/conf.avail/30-selawik-segoe-ui.conf <<'EOF'
 EOF
 ln -s /usr/share/fontconfig/conf.avail/30-selawik-segoe-ui.conf /etc/fonts/conf.d/
 
-# Latin Modern straight from GUST: Fedora's texlive-lm ships the same 72 OTF
-# files but pulls in texlive-base, luatex and Perl (~87 MiB instead of ~7 MiB).
-curl -fsSL --retry 3 -o /tmp/latin-modern.zip \
-    https://www.gust.org.pl/projects/e-foundry/latin-modern/download/lm2.004otf.zip
-echo "5b0236051d3728be6616f1b274e3b910473875b5a3ef9382f0ef00384ddb161b  /tmp/latin-modern.zip" | sha256sum -c -
-unzip -j /tmp/latin-modern.zip '*.otf' -d /usr/share/fonts/latin-modern
+# Latin Modern: only the 72 OTF files are taken out of Fedora's texlive-lm.
+# Installing it would pull in texlive-base, luatex and Perl (~87 MiB instead of
+# ~7 MiB). The files are the same GUST publishes, but its server is often down.
+dnf5 download --destdir=/tmp texlive-lm
+rpm2cpio /tmp/texlive-lm-*.rpm | cpio -idm --quiet -D /tmp '*.otf'
+install -Dm644 -t /usr/share/fonts/latin-modern \
+    /tmp/usr/share/texlive/texmf-dist/fonts/opentype/public/lm/*.otf
