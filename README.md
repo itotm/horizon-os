@@ -12,7 +12,7 @@ A custom bootc image built with Universal Blue template and based on Fedora Kino
 - [KDE apps](./build_scripts/standard/kde-apps.sh)
 - [Apps](./sys_files/usr/libexec/horizon-install-flatpaks) from Flathub (Fedora flatpak repository removed)
 - Cockpit, QEmu, Distrobox, VSCode, Syncthing, Backrest and Tailscale preinstalled
-- zswap with zstd instead of zram
+- zram with zstd, sized on the RAM (up to 55 GiB)
 - [System Monitor page](./sys_files/usr/libexec/horizon-configure-systemmonitor) generated automatically
 - scheduled to update weekly
 - designed to be modular (fork the repo to try!)

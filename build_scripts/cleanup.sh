@@ -115,8 +115,8 @@ REMOVE_HARDWARE=(
     plasma-thunderbolt
 )
 
-# Swap is zswap in front of a swap file (horizon-swapfile, horizon-zswap.conf):
-# without its config file zram-generator creates no zram device.
+# Fedora's zram defaults (8 GiB, lzo-rle) are replaced by our own
+# /usr/lib/systemd/zram-generator.conf, copied later by common.sh.
 REMOVE_ZRAM=(
     zram-generator-defaults
 )

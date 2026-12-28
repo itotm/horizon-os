@@ -75,7 +75,15 @@ chmod 0600 "${INITRAMFS_IMAGE}"
 cp -r /ctx/sys_files/* /
 
 systemctl enable horizon-setup-system.service
-systemctl enable var-swap-swapfile.swap
+
+# uresourced protects the memory of session.slice (KWin, Plasma and their
+# services, not the apps): Fedora sets 250 MiB, they use about 1.1 GiB.
+sed -i \
+    -e 's/^#MaxMemoryLow=0$/MaxMemoryLow=10%/' \
+    -e '/^\[ActiveUser\]/,/^\[SessionSlice\]/ s/^#MemoryLow=0M$/MemoryLow=2048M/' \
+    /etc/uresourced.conf
+grep -qx 'MaxMemoryLow=10%' /etc/uresourced.conf
+grep -qx 'MemoryLow=2048M' /etc/uresourced.conf
 
 # NetworkManager's 04-iscsi dispatcher script queues "reload iscsi.service" as soon
 # as a device comes up; iscsi.service is After=network-online.target and
